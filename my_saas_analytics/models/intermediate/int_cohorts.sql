@@ -1,4 +1,4 @@
-- models/intermediate/int_cohorts.sql
+-- models/intermediate/int_cohorts.sql
 -- Purpose: Create a "user-month" spine to track retention & revenue
 -- This is the "engine" for our cohort analysis.
 
@@ -34,12 +34,16 @@ cohorts as (
         -- It calculates the number of months between the signup month
         -- and the transaction month. This is a critical piece of logic.
         -- We use DATE_DIFF from BigQuery.
-        date_diff(t.transaction_month, u.cohort_month, month) as month_number,
-        t.total_revenue_usd
+        date_diff(
+        cast(t.transaction_month as date), 
+        cast(u.cohort_month as date), 
+        month
+    ) as month_number,
+    t.total_revenue_usd
     from users as u
     left join user_monthly_revenue as t
         on u.user_guid = t.user_guid
 )
 
 select *
-from cohorts;
+from cohorts

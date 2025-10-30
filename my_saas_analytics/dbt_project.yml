@@ -1,23 +1,46 @@
 # dbt_project.yml
+# This is the final, correct version for our project
 
 name: 'my_saas_analytics'
 version: '1.0.0'
 config-version: 2
 
-# It tells dbt to use the 'my_saas_analytics' profile
-# from your C:\Users\Andrew\.dbt\profiles.yml file.
+# This line is the critical fix for our profile connection error.
+# It tells dbt to use the 'my_saas_analytics' connection 
+# from your profiles.yml file.
 profile: 'my_saas_analytics'
 
-# This is the new, important part.
-# We are telling dbt how to build models based on their subfolder.
+# These are the default paths. 'models' includes all subfolders
+# like staging, intermediate, and marts.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"  # The folder for compiled code
+clean-targets:         # Folders removed by 'dbt clean'
+  - "target"
+  - "dbt_packages"
+
+
+# This is our "senior-level" configuration block.
+# It defines the build strategy for each subfolder in 'models/'.
 models:
   my_saas_analytics:
-    # Any model in the 'staging' folder...
-    staging:
-      +materialized: view  # ...will be built as a View (fast, no storage cost)
-      +schema: dbt_staging # ...and will be put in a dataset called 'dbt_staging'
     
-    # Any model in the 'marts' folder (which we'll create later)...
+    # All models in 'models/staging/'
+    staging:
+      +materialized: view
+      +schema: dev_dbt_staging
+
+    # All models in 'models/intermediate/'
+    intermediate:
+      +materialized: view
+      +schema: dev_dbt_staging # We build intermediate models here too
+
+    # All models in 'models/marts/'
     marts:
-      +materialized: table # ...will be built as a Table (faster for dashboards)
-      +schema: dbt_analytics_marts # ...and put in 'dbt_analytics_marts'
+      +materialized: table
+      +schema: dev_dbt_analytics_marts # Our final dashboard-ready schema
