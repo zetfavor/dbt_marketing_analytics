@@ -1,0 +1,123 @@
+# my_saas_analytics/models/staging/stg_schema.yml
+# This file defines our raw data "sources" and our new "staging" models.
+
+version: 2
+
+# ==============================================================================
+# 1. SOURCE DEFINITIONS
+# ==============================================================================
+# This block tells dbt about our raw data in BigQuery
+sources:
+  - name: raw_data_portfolio # A name for dbt to use (can be anything)
+    description: "Raw data from production and marketing platforms."
+    
+    # This is the dataset name in BigQuery where we uploaded the CSVs
+    schema: raw_data_portfolio 
+    
+    # We list our 4 tables
+    tables:
+      - name: users
+        description: "Raw user signups."
+        # We test the raw data *before* we even touch it!
+        columns:
+          - name: user_id
+            tests:
+              - unique
+              - not_null
+              
+      - name: transactions
+        description: "Raw user payment events."
+        columns:
+          - name: transaction_id
+            tests:
+              - unique
+              - not_null
+          - name: user_id
+            tests:
+              - not_null
+              # This is a "referential integrity" test.
+              # It checks that every user_id in 'transactions'
+              # also exists in the 'users' table. This is powerful.
+              - relationships:
+                  arguments:
+                    to: source('raw_data_portfolio', 'users')
+                    field: user_id
+
+      - name: acquisition
+        description: "Raw user acquisition source."
+        columns:
+          - name: user_id
+            tests:
+              - unique # A user should only have one acquisition source
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw_data_portfolio', 'users')
+                    field: user_id
+      
+      - name: spend
+        description: "Daily marketing spend by source."
+
+
+# ==============================================================================
+# 2. MODEL DEFINITIONS
+# ==============================================================================
+# This block defines our NEW staging models (the .sql files we'll create next)
+models:
+  # This matches the filename 'stg_users.sql'
+  - name: stg_users
+    description: "Staging model for users. Cleans and adds cohort_month."
+    columns:
+      # We test our new models to ensure our transformations worked
+      - name: user_guid
+        tests:
+          - unique
+          - not_null
+      - name: cohort_month
+        tests:
+          - not_null
+
+  # This matches the filename 'stg_transactions.sql'
+  - name: stg_transactions
+    description: "Staging model for transactions. Cleans and type-casts."
+    columns:
+      - name: transaction_guid
+        tests:
+          - unique
+          - not_null
+      - name: user_guid
+        tests:
+          - not_null
+          # We test that our new stg_transactions model
+          # still joins perfectly to our new stg_users model.
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_guid
+
+  # This matches the filename 'stg_acquisition.sql'
+  - name: stg_acquisition
+    description: "Staging model for acquisition. Renames and handles nulls."
+    columns:
+      - name: user_guid
+        tests:
+          - unique
+          - not_null
+      # This is the dbt function 'ref()'
+      # It tells dbt "this model depends on stg_users"
+      # and builds the dependency graph.
+      - name: acquisition_channel
+        tests:
+          - accepted_values:
+              values: ['ppc', 'affiliate', 'seo', 'direct', 'unknown']
+
+  # This matches the filename 'stg_spend.sql'
+  - name: stg_spend
+    description: "Staging model for spend. Aggregates to month."
+    columns:
+      - name: spend_month
+        tests:
+          - not_null
+      - name: acquisition_channel
+        tests:
+          - not_null
