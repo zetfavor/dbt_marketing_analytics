@@ -33,14 +33,14 @@ models:
     # All models in 'models/staging/'
     staging:
       +materialized: view
-      +schema: dev_dbt_staging
+      +schema: dbt_staging
 
     # All models in 'models/intermediate/'
     intermediate:
       +materialized: view
-      +schema: dev_dbt_staging # We build intermediate models here too
+      +schema: dbt_staging # We build intermediate models here too
 
     # All models in 'models/marts/'
     marts:
       +materialized: table
-      +schema: dev_dbt_analytics_marts # Our final dashboard-ready schema
+      +schema: dbt_analytics_marts # Our final dashboard-ready schema
