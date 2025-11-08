@@ -1,0 +1,27 @@
+# .gitignore
+
+# --- Python ---
+# Ignore the virtual environment folder
+.venv/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
+# --- Data ---
+# Ignore large generated data files.
+# We commit the SCRIPT (generate_data.py), not the DATA (users.csv).
+*.csv
+*.json
+
+# --- dbt ---
+# Ignore dbt's compiled code, packages, and run logs
+my_saas_analytics/logs/
+my_saas_analytics/target/
+dbt_packages/
+
+# --- VS Code ---
+.vscode/
+
+# Ignore Google Cloud credentials
+gcp-service-account-key.json

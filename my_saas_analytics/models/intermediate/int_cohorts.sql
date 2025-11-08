@@ -29,7 +29,7 @@ user_monthly_revenue as (
 cohorts as (
     select 
         u.user_guid,
-        u.cohort_month,
+        cast(u.cohort_month as date) as cohort_month,
         -- This is the "month_number" (or "cohort age") logic
         -- It calculates the number of months between the signup month
         -- and the transaction month. This is a critical piece of logic.
