@@ -20,6 +20,9 @@ my_saas_analytics/logs/
 my_saas_analytics/target/
 dbt_packages/
 
+# Ignore all log files
+*.log
+
 # --- VS Code ---
 .vscode/
 
